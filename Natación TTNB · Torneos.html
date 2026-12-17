@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Natación TTNB · Torneos</title>
+<meta name="claude:search" content="Web de seguimiento de torneos de natación de la Liga Deportiva TTNB. Muestra el próximo torneo con toda su información, el cancheo (atletas, series y carriles), los tiempos del torneo en curso y un histórico filtrable por torneo, equipo, prueba y categoría de género o de edad. Se alimenta de tres hojas CSV: Torneos, Cancheo y Resultados. Azul oscuro y celeste.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07142b;--panel:#0d2147;--panel2:#12306a;--line:#1e4488;--text:#eaf4ff;--mute:#9db8d9;--acc:#5cc8ff;--on-acc:#04162f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef6ff;--panel:#fff;--panel2:#dcecff;--line:#b6d4f5;--text:#0a1f44;--mute:#46628a;--acc:#0b63c7;--on-acc:#fff}}
+:root[data-theme="light"]{--bg:#eef6ff;--panel:#fff;--panel2:#dcecff;--line:#b6d4f5;--text:#0a1f44;--mute:#46628a;--acc:#0b63c7;--on-acc:#fff}
+:root[data-theme="dark"]{--bg:#07142b;--panel:#0d2147;--panel2:#12306a;--line:#1e4488;--text:#eaf4ff;--mute:#9db8d9;--acc:#5cc8ff;--on-acc:#04162f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.03em;margin:0}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header img{height:40px;display:none}
+header h1{font-size:26px;flex:1;line-height:1}
+header small{display:block;font:500 12px Inter;color:var(--mute);letter-spacing:0}
+button,select,input{font:inherit;color:var(--text)}
+.ib{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}
+.ib:disabled{opacity:.45;cursor:default}
+.sm{padding:5px 10px;font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;font:22px 'Bebas Neue';letter-spacing:.04em;color:var(--mute);padding:4px 12px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
+nav .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a7a;margin-right:6px;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){nav .live{animation:none}}
+main{max-width:960px;margin:0 auto;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.bar input[type=search]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;flex:1 1 160px}
+.bar label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-bottom:10px}
+.f{display:flex;flex-direction:column;gap:3px;font:500 12px Inter;color:var(--mute);min-width:0}
+.f select,.f input{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 7px;font:400 13px Inter;width:100%;color:var(--text)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.card>h3{background:var(--panel2);padding:8px 14px;font-size:22px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card>h3 span{font:500 12px Inter;color:var(--mute);letter-spacing:0}
+details.card summary{padding:9px 14px;cursor:pointer;font:22px 'Bebas Neue';letter-spacing:.03em;background:var(--panel2)}
+.serie{padding:10px 14px 4px;color:var(--acc);font:20px 'Bebas Neue';letter-spacing:.05em}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:12px}
+tr:last-child td{border-bottom:0}
+td.n{font:20px 'Bebas Neue';color:var(--acc);width:60px}
+td.t{font:600 15px Inter;font-variant-numeric:tabular-nums;color:var(--acc)}
+tr.fav td{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.pend{opacity:.55}
+.mp,.bt,.tag{display:inline-block;border-radius:6px;padding:0 6px;font:600 11px Inter;vertical-align:middle}
+.mp{background:var(--acc);color:var(--on-acc)}
+.bt{border:1px solid var(--acc);color:var(--acc)}
+.tag{background:#ff5a7a;color:#fff;margin-left:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer}
+.hero{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:24px 20px}
+.hero h2{font-size:clamp(38px,9vw,64px);line-height:1}
+.hero .d{font:clamp(54px,14vw,96px) 'Bebas Neue';color:var(--acc);line-height:1}
+.hero p{margin:6px 0 0;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.btn{background:var(--acc);color:var(--on-acc);border-radius:8px;padding:9px 14px;text-decoration:none;font-weight:600}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line)}
+.info div{background:var(--panel);padding:10px 14px}
+.info small{display:block;color:var(--mute);font-size:12px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
+.note{color:var(--mute);font-size:13px;margin:0 0 12px}
+footer{max-width:960px;margin:8px auto 0;padding:16px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+footer a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media print{header,nav,.bar,footer,details{display:none!important}:root{--bg:#fff;--panel:#fff;--panel2:#e8f1fb;--line:#999;--text:#000;--mute:#333;--acc:#064a8c}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <img id="logo" alt="Liga Deportiva TTNB">
+  <h1>Liga Deportiva TTNB<small>Natación · seguimiento de torneos</small></h1>
+  <button class="ib" id="csvbtn" title="Cargar CSV desde este dispositivo (Torneos, Cancheo y Resultados)">Cargar CSV</button>
+  <button class="ib" id="theme" aria-label="Cambiar entre modo claro y oscuro">Modo</button>
+  <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
+</header>
+<nav role="tablist" id="tabs"></nav>
+<main id="view"></main>
+<footer><span id="upd"></span><span>Contacto: <a href="mailto:ligadeportivattnb@gmail.com">ligadeportivattnb@gmail.com</a></span></footer>
+
+<script>
+/* ===== CONFIGURACIÓN =====
+   csv: enlace de cada hoja (en Google Sheets: Archivo > Compartir > Publicar en la web > elegir la pestaña > CSV),
+        o el nombre del archivo si lo alojás junto a esta página (por ej. 'cancheo.csv'). Vacío = datos de ejemplo.
+   puntos: puntaje por posición para "Posiciones por equipo". Dejalo vacío [] para ocultarlo. */
+const CONFIG={csv:{torneos:'',cancheo:'',resultados:''},refrescarCadaSeg:30,logo:'',puntos:[9,7,6,5,4,3,2,1]};
+
+/* Hojas:
+ Torneos:    torneo,fecha(AAAA-MM-DD),sede,direccion,mapa,acreditacion,inicio,formato,costo,cierre,inscripcion,reglamento,flyer,descripcion
+ Cancheo:    torneo,prueba,rama,hora,serie,carril,atleta,categoria,equipo,codigo,bautismo,sembrado
+ Resultados: torneo,prueba,rama,serie,carril,tiempo  (+ atleta,categoria,equipo,codigo,bautismo solo si ese torneo no tiene cancheo)
+ El tiempo se une al cancheo por torneo + prueba + rama + serie + carril. En postas, el tiempo se aplica a todo el equipo. */
+const SAMPLE={torneos:`torneo,fecha,sede,direccion,mapa,acreditacion,inicio,formato,costo,cierre,inscripcion,reglamento,flyer,descripcion
+Torneo Aniversario 10 años Yaguaretés,2027-01-23,Natatorio Municipal,Av. Ejemplo 1234 · Rosario,https://maps.google.com/?q=Natatorio+Municipal+Rosario,8:30,9:45,Por categorías de género,$12.000 por atleta,2027-01-16,https://ejemplo.com/inscripcion,https://ejemplo.com/reglamento.pdf,https://ejemplo.com/flyer.png,"Pruebas individuales y postas mixtas. Bautismo habilitado en cualquier prueba. Traer gorra y documento."
+Copa Edades Otoño 2026,2026-04-11,Club Náutico,,,,,Por categorías de edad,,,,,,
+Apertura TTNB 2026,2026-05-16,Natatorio Municipal,,,,,Por categorías de género,,,,,,
+Sudamericano LGBT+ 2025,2025-09-13,Club Náutico,,,,,Por categorías de género,,,,,,`,cancheo:`torneo,prueba,rama,hora,serie,carril,atleta,categoria,equipo,codigo,bautismo,sembrado
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,9:45,1,2,Débora Vega Ruiz,Femenino,Yaguaretés,,Sí,01'18''00
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,9:45,1,3,Baruk Fuentes,Masculino,Yaguaretés,,Sí,00'56''89
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,9:45,1,4,Ignacio Obrado,Masculino,Yaguaretés,,Sí,00'54''30
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,9:45,2,3,Marina Calvo,Femenino,Yaguaretés,,Sí,00'47''90
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,9:45,2,4,Gael Mercader,Masculino,Liga Deportiva TTNB,,Sí,00'45''60
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,9:45,2,5,Tainá Costa,Femenino,Sirenas,,Sí,00'00''00
+Torneo Aniversario 10 años Yaguaretés,50mts Espalda,MASCULINO,9:55,1,2,Facundo Cuesta,Masculino,Yaguaretés,A,,01'05''89
+Torneo Aniversario 10 años Yaguaretés,50mts Espalda,MASCULINO,9:55,1,3,Pablo Villar,Masculino,Pirañas,B,,00'38''00
+Torneo Aniversario 10 años Yaguaretés,50mts Espalda,MASCULINO,9:55,1,4,Martín Signorelli,Masculino,Pirañas,B,,00'38''00
+Torneo Aniversario 10 años Yaguaretés,50mts Espalda,MASCULINO,9:55,1,5,Ariel Alfonso,Masculino,Zorros,D,,01'20''80
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,OPEN,10:15,1,2,Dante Gómez,Open,Liga Deportiva TTNB,A,,00'56''96
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,OPEN,10:15,1,3,Eve Díaz,Open,Liga Deportiva TTNB,A,,00'45''32
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,OPEN,10:15,1,4,Camilo Maffi,Open,Al agua Putx,B,,00'32''93
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,OPEN,10:15,2,2,Nathan Mena,Open,Liga Deportiva TTNB,B,,00'43''19
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,OPEN,10:15,2,3,Antonella Gómez,Femenino,Carpinches,B,,00'00''00
+Torneo Aniversario 10 años Yaguaretés,400mts Libre,FEMENINO - OPEN,10:25,1,3,Ayelén Girón,Femenino,Rayito Team,B,,07'20''00
+Torneo Aniversario 10 años Yaguaretés,400mts Libre,FEMENINO - OPEN,10:25,1,4,Camilo Maffi,Open,Al agua Putx,C,,06'17''50
+Torneo Aniversario 10 años Yaguaretés,100mts Combinado,FEMENINO,10:55,1,3,Micaela Enríquez,Femenino,Yaguaretés,B,,01'59''44
+Torneo Aniversario 10 años Yaguaretés,100mts Combinado,FEMENINO,10:55,1,4,Georgina Rivas,Femenino,Yaguaretés,C,,01'09''45
+Torneo Aniversario 10 años Yaguaretés,100mts Combinado,FEMENINO,10:55,1,5,Ivón Ortiz,Femenino,Pirañas,B,,01'45''00
+Torneo Aniversario 10 años Yaguaretés,4x50mts Libre,POSTA,13:00,1,3,Everson Moreira,Mixto,Yaguaretés,B,,
+Torneo Aniversario 10 años Yaguaretés,4x50mts Libre,POSTA,13:00,1,3,Facundo Cuesta,Mixto,Yaguaretés,B,,
+Torneo Aniversario 10 años Yaguaretés,4x50mts Libre,POSTA,13:00,1,3,Krzysztof Kowal,Mixto,Yaguaretés,B,,
+Torneo Aniversario 10 años Yaguaretés,4x50mts Libre,POSTA,13:00,1,3,Mateo Cuesta,Mixto,Yaguaretés,B,,
+Torneo Aniversario 10 años Yaguaretés,4x50mts Libre,POSTA,13:00,1,4,Sebastián Mendoza,Mixto,Carpinches + Rayito Team,B,,
+Torneo Aniversario 10 años Yaguaretés,4x50mts Libre,POSTA,13:00,1,4,Antonella Gómez,Mixto,Carpinches + Rayito Team,B,,
+Torneo Aniversario 10 años Yaguaretés,4x50mts Libre,POSTA,13:00,1,4,Román Allende,Mixto,Carpinches + Rayito Team,B,,
+Torneo Aniversario 10 años Yaguaretés,4x50mts Libre,POSTA,13:00,1,4,Ayelén Girón,Mixto,Carpinches + Rayito Team,B,,`,resultados:`torneo,prueba,rama,serie,carril,tiempo,atleta,categoria,equipo,codigo,bautismo
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,1,2,01'16''20,,,,,
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,1,3,00'55''97,,,,,
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,1,4,00'53''10,,,,,
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,2,3,00'48''02,,,,,
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,2,4,00'44''85,,,,,
+Torneo Aniversario 10 años Yaguaretés,50mts Libre,BAUTISMO,2,5,00'59''40,,,,,
+Torneo Aniversario 10 años Yaguaretés,50mts Espalda,MASCULINO,1,2,01'04''10,,,,,
+Torneo Aniversario 10 años Yaguaretés,50mts Espalda,MASCULINO,1,3,DQ,,,,,
+Torneo Aniversario 10 años Yaguaretés,50mts Espalda,MASCULINO,1,4,00'37''52,,,,,
+Torneo Aniversario 10 años Yaguaretés,4x50mts Libre,POSTA,1,3,02'10''45,,,,,
+Apertura TTNB 2026,50mts Libre,OPEN,1,3,00'44''90,Eve Díaz,Open,Liga Deportiva TTNB,A,
+Apertura TTNB 2026,50mts Libre,OPEN,1,4,00'55''30,Dante Gómez,Open,Liga Deportiva TTNB,A,
+Apertura TTNB 2026,50mts Libre,OPEN,1,5,00'32''10,Camilo Maffi,Open,Al agua Putx,B,
+Apertura TTNB 2026,100mts Pecho,FEMENINO,1,3,01'35''77,Georgina Rivas,Femenino,Yaguaretés,C,
+Apertura TTNB 2026,100mts Pecho,FEMENINO,1,4,01'41''02,Ivón Ortiz,Femenino,Pirañas,C,
+Apertura TTNB 2026,50mts Espalda,MASCULINO,1,3,01'06''90,Facundo Cuesta,Masculino,Yaguaretés,A,
+Apertura TTNB 2026,50mts Espalda,MASCULINO,1,4,00'39''12,Martín Signorelli,Masculino,Pirañas,B,
+Apertura TTNB 2026,4x50mts Libre,POSTA,1,4,02'01''33,Pablo Villar,Mixto,Pirañas,C,
+Apertura TTNB 2026,4x50mts Libre,POSTA,1,4,02'01''33,Martín Signorelli,Mixto,Pirañas,C,
+Apertura TTNB 2026,4x50mts Libre,POSTA,1,4,02'01''33,Claudio Ávila,Mixto,Pirañas,C,
+Apertura TTNB 2026,4x50mts Libre,POSTA,1,4,02'01''33,Pedro Bezerra,Mixto,Pirañas,C,
+Sudamericano LGBT+ 2025,50mts Libre,BAUTISMO,1,3,01'22''30,Débora Vega Ruiz,Femenino,Yaguaretés,,Sí
+Sudamericano LGBT+ 2025,50mts Libre,BAUTISMO,1,4,00'58''40,Baruk Fuentes,Masculino,Yaguaretés,,Sí
+Sudamericano LGBT+ 2025,50mts Mariposa,MASCULINO - OPEN,1,3,00'30''55,Leandro Carleti,Masculino,Pirañas,B,
+Sudamericano LGBT+ 2025,50mts Mariposa,MASCULINO - OPEN,1,4,00'36''20,Pablo Villar,Masculino,Pirañas,B,
+Sudamericano LGBT+ 2025,50mts Mariposa,MASCULINO - OPEN,1,5,00'47''01,Nathan Mena,Open,Liga Deportiva TTNB,B,
+Sudamericano LGBT+ 2025,100mts Combinado,FEMENINO,1,3,02'03''10,Micaela Enríquez,Femenino,Yaguaretés,B,
+Sudamericano LGBT+ 2025,100mts Combinado,FEMENINO,1,4,01'12''88,Georgina Rivas,Femenino,Yaguaretés,C,
+Copa Edades Otoño 2026,50mts Libre,18-29,1,3,00'29''88,Sol Ibarra,18-29,Delfines del Sur,A,
+Copa Edades Otoño 2026,50mts Libre,18-29,1,4,00'28''40,Lucas Méndez,18-29,Tritones,A,
+Copa Edades Otoño 2026,50mts Libre,18-29,1,5,00'59''10,Mari Soto,18-29,Delfines del Sur,,Sí
+Copa Edades Otoño 2026,50mts Libre,30-39,1,3,00'33''10,Ro Paredes,30-39,Tritones,B,
+Copa Edades Otoño 2026,50mts Libre,30-39,1,4,00'36''45,Nico Vera,30-39,Delfines del Sur,B,
+Copa Edades Otoño 2026,50mts Libre,40+,1,3,00'41''02,Alejandra Duarte,40+,Ola Rosa,C,
+Copa Edades Otoño 2026,100mts Pecho,30-39,1,3,01'31''20,Nico Vera,30-39,Delfines del Sur,B,`};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=new URLSearchParams(location.search);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const HOY=q.get('hoy')||iso(new Date()); /* ?hoy=2027-01-23 simula el día del torneo */
+const ALIAS={torneo:['torneo','competencia'],fecha:['fecha'],sede:['sede','lugar'],direccion:['direccion'],mapa:['mapa','ubicacion'],acreditacion:['acreditacion'],inicio:['inicio'],formato:['formato'],costo:['costo','valor'],cierre:['cierre','cierre inscripcion'],inscripcion:['inscripcion','link inscripcion'],reglamento:['reglamento'],flyer:['flyer'],descripcion:['descripcion','info'],hora:['hora','horario'],prueba:['prueba'],rama:['rama'],serie:['serie','partida'],carril:['carril'],atleta:['nombre y apellido','atleta','nombre'],categoria:['categoria'],equipo:['equipo','organizacion','club'],codigo:['codigo','nivel'],bautismo:['bautismo'],sembrado:['tiempo sembrado','sembrado'],tiempo:['tiempo final','tiempo','marca']};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/_/g,' ').trim();
+
+function parseRaw(t){
+  t=t.replace(/^\uFEFF/,'');const l0=t.split('\n')[0],d=(l0.match(/;/g)||[]).length>(l0.match(/,/g)||[]).length?';':',';
+  const rows=[];let r=[],c='',inq=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(inq){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else inq=false}else c+=ch}
+    else if(ch=='"')inq=true;else if(ch==d){r.push(c);c=''}
+    else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))rows.push(r);r=[]}
+    else c+=ch}
+  if(c||r.length){r.push(c);rows.push(r)}
+  if(!rows.length)return[];
+  const h=rows[0].map(norm),idx={};
+  for(const k in ALIAS)idx[k]=h.findIndex(x=>ALIAS[k].includes(x));
+  return rows.slice(1).map(r=>{const o={};for(const k in idx)o[k]=idx[k]>=0?(r[idx[k]]||'').trim():'';return o});
+}
+function tms(s){if(!s)return null;s=s.replace(',','.').trim();let m=s.match(/^(\d+)'(\d+)''(\d+)$/);if(m){const v=+m[1]*60+ +m[2]+ +m[3]/100;return v>0?v:null}m=s.match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);if(m){const v=(+(m[1]||0))*60+parseFloat(m[2]);return v>0?v:null}return /^(dq|np|dns|dnf|desc)/i.test(s)?Infinity:null}
+const hasT=o=>o.ms!==null;
+const K=o=>[o.torneo,o.prueba,o.rama,o.serie,o.carril].map(x=>String(x||'').trim().toLowerCase()).join('|');
+function prep(o){o.hora=(o.hora||'').replace(/^(\d):/,'0$1:');o.estilo=(o.prueba||'').replace(/^\S+\s*/,'');o.bt=/^(si|sí|s|x|1|true|yes)$/i.test((o.bautismo||'').trim());o.ms=tms(o.tiempo);o.sms=tms(o.sembrado);return o}
+
+let SRC={torneos:[],cancheo:[],resultados:[]},META=[],DATA=[],FALTAN=[],LOCAL=false,tab=null,F={};
+function construir(){
+  META=SRC.torneos.filter(t=>t.torneo&&t.fecha);
+  const fd={};META.forEach(t=>fd[t.torneo.toLowerCase()]=t);
+  const res={};SRC.resultados.forEach(r=>(res[K(r)]??=[]).push(r));
+  const keys=new Set(),rows=[];
+  SRC.cancheo.filter(c=>c.atleta).forEach(c=>{const k=K(c);keys.add(k);const r=(res[k]||[])[0];rows.push({...c,tiempo:r?r.tiempo:c.tiempo})});
+  SRC.resultados.forEach(r=>{if(r.atleta&&!keys.has(K(r)))rows.push({...r})});
+  const falta=new Set();
+  DATA=rows.map(o=>{const t=fd[(o.torneo||'').toLowerCase()];if(!t){falta.add(o.torneo);return null}o.torneo=t.torneo;o.fecha=t.fecha;o.sede=t.sede;return prep(o)}).filter(Boolean);
+  FALTAN=[...falta];
+}
+function ctx(){
+  const T=META.map(m=>({nombre:m.torneo,fecha:m.fecha,sede:m.sede,meta:m,filas:DATA.filter(o=>o.torneo===m.torneo)})).sort((a,b)=>a.fecha<b.fecha?-1:1);
+  T.forEach(t=>{t.hora=t.meta.inicio||t.filas.map(o=>o.hora).filter(Boolean).sort()[0]||''});
+  const hoy=T.find(t=>t.fecha===HOY),prox=T.find(t=>t.fecha>HOY),pas=T.filter(t=>t.fecha<HOY&&t.filas.some(hasT)).pop();
+  return{T,hoy,prox,cancheo:hoy||prox,tiempos:hoy||pas}}
+const fdate=f=>{const[a,m,d]=f.split('-').map(Number);return new Date(a,m-1,d).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const ord=(a,b)=>String(a).localeCompare(String(b),'es',{numeric:true});
+
+/* seguidos (se guardan en este dispositivo) */
+let FAV=[];try{FAV=JSON.parse(localStorage.getItem('ttnb_fav')||'[]')}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('ttnb_fav',JSON.stringify(FAV))}catch(e){}};
+const esFav=o=>FAV.some(f=>((o.atleta||'')+' '+(o.equipo||'')).toLowerCase().includes(f));
+const chips=()=>FAV.length?'<div class="chips">'+FAV.map((f,i)=>`<button class="chip" data-rm="${i}" title="Dejar de seguir">★ ${esc(f)} ✕</button>`).join('')+'</div>':'';
+const barra=(id,ph)=>`<div class="bar"><input id="${id}" type="search" placeholder="${ph}" value="${esc(F[id]||'')}"><button class="ib sm" data-fav="${id}"${F[id]?'':' disabled'}>Seguir ★</button>${F[id]?`<button class="ib sm" data-share="${id}">Compartir</button>`:''}</div>${chips()}`;
+
+/* descargas CSV */
+let LASTC={all:[],vis:[]},LASTH={all:[],vis:[]};
+const csvCell=v=>{v=String(v??'');return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+async function bajar(nombre,cols,filas){
+  const txt='\uFEFF'+[cols.map(c=>c[0]),...filas.map(r=>cols.map(c=>c[1](r)))].map(r=>r.map(csvCell).join(',')).join('\r\n');
+  try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:nombre,data:txt});return}}catch(e){if(e&&e.code==='declined')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=nombre;document.body.appendChild(a);a.click();a.remove()}
+const slug=t=>(t||'torneo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'').toLowerCase();
+const nom=o=>o.integrantes?o.integrantes.join(' / '):o.atleta;
+const cat=o=>o.categoria||'Sin categoría';
+const COLC=[['Prueba',o=>o.prueba],['Rama',o=>o.rama],['Hora',o=>o.hora],['Serie',o=>o.serie],['Carril',o=>o.carril],['Nombre y apellido',nom],['Categoría',o=>o.categoria],['Equipo',o=>o.equipo],['Código',o=>o.codigo],['Bautismo',o=>o.bt?'Sí':''],['Tiempo sembrado',o=>o.sembrado]];
+const COLH=[['Nombre',nom],['Equipo',o=>o.equipo],['Prueba',o=>o.prueba],['Categoría',cat],['Bautismo',o=>o.bt?'Sí':''],['Tiempo',o=>o.tiempo],['Torneo',o=>o.torneo],['Fecha',o=>o.fecha]];
+function descarga(k){const c=ctx();
+  if(k[0]==='c')bajar('cancheo_'+slug(c.cancheo&&c.cancheo.nombre)+(k==='c1'?'_filtrado':'')+'.csv',COLC,k==='c1'?LASTC.vis:LASTC.all);
+  else bajar('historico_tiempos'+(k==='h1'?'_filtrado':'')+'.csv',COLH,k==='h1'?LASTH.vis:LASTH.all)}
+async function compartir(t){const u=location.origin+location.pathname+'?q='+encodeURIComponent(t);try{if(navigator.share)await navigator.share({title:document.title,url:u});else{await navigator.clipboard.writeText(u);$('#upd').textContent='Enlace copiado'}}catch(e){$('#upd').textContent=u}}
+
+const clave=o=>o.prueba+(o.rama?' · '+o.rama:'');
+const esPosta=o=>/^4x/i.test(o.prueba);
+function unidades(f){const out=[],m={};f.forEach(o=>{if(!esPosta(o)){out.push(o);return}const k=K(o);if(!m[k]){m[k]={...o,integrantes:[]};out.push(m[k])}m[k].integrantes.push(o.atleta);if(m[k].ms===null&&o.ms!==null){m[k].ms=o.ms;m[k].tiempo=o.tiempo}});out.forEach(u=>{if(u.integrantes)u.atleta=u.integrantes.join(', ')});return out}
+const quien=o=>o.integrantes?o.integrantes.map(esc).join('<br>'):esc(o.atleta);
+function mejores(){const m={},c={};unidades(DATA.filter(o=>o.fecha<=HOY)).filter(o=>isFinite(o.ms)&&o.ms!==null&&!esPosta(o)).forEach(o=>{const k=o.atleta.toLowerCase()+'|'+o.prueba.toLowerCase();c[k]=(c[k]||0)+1;if(!(k in m)||o.ms<m[k])m[k]=o.ms});return{m,c}}
+const mp=(o,B)=>{if(esPosta(o)||o.ms===null||!isFinite(o.ms))return'';const k=o.atleta.toLowerCase()+'|'+o.prueba.toLowerCase();return B.c[k]>1&&B.m[k]===o.ms?' <span class="mp" title="Mejor marca del atleta en esta prueba">MP</span>':''};
+
+function pestanas(){const c=ctx();return[{id:'prox',t:'Próximo torneo'},{id:'canc',t:'Cancheo'},{id:'vivo',t:(c.hoy?'<i class="live"></i>':'')+'Tiempos del torneo'},{id:'hist',t:'Histórico'}]}
+function render(){
+  const c=ctx();if(!tab)tab=c.hoy?'canc':'prox';
+  $('#tabs').innerHTML=pestanas().map(p=>`<button role="tab" aria-selected="${p.id===tab}" data-t="${p.id}">${p.t}</button>`).join('');
+  $('#view').innerHTML={prox,canc,vivo,hist}[tab](c);
+  bind();
+}
+
+function prox(c){
+  const t=c.hoy||c.prox;
+  if(!t)return'<div class="empty">Todavía no hay un próximo torneo cargado. Agregalo en la hoja Torneos con una fecha futura.</div>';
+  const m=t.meta,dias=Math.round((new Date(t.fecha)-new Date(HOY))/864e5),gr={};
+  unidades(t.filas).forEach(o=>{const k=clave(o);(gr[k]??={hora:o.hora,n:0}).n++});
+  const lista=Object.keys(gr).sort((a,b)=>gr[a].hora.localeCompare(gr[b].hora));
+  const eq=[...new Set(t.filas.map(o=>o.equipo).filter(Boolean))].sort(ord),at=new Set(t.filas.map(o=>o.atleta)).size;
+  const cerr=m.cierre&&m.cierre<HOY,ini=m.inicio||t.hora;
+  const info=[['Acreditación',m.acreditacion&&m.acreditacion+' hs'],['Inicio',ini&&ini+' hs'],['Formato',m.formato],['Costo',m.costo],['Cierre de inscripción',m.cierre&&fdate(m.cierre)+(cerr?' (cerrada)':'')]].filter(x=>x[1]);
+  const L=[['Inscribirme',cerr?'':m.inscripcion],['Reglamento',m.reglamento],['Flyer',m.flyer],['Cómo llegar',m.mapa]].filter(x=>/^https:\/\//.test(x[1]||''));
+  return`<div class="hero"><h2>${esc(t.nombre)}</h2><div class="d">${c.hoy?'¡Es hoy!':dias===1?'Mañana':'Faltan '+dias+' días'}</div>
+  <p>${esc(fdate(t.fecha))}</p><p>${esc([m.sede,m.direccion].filter(Boolean).join(' · ')||'Sede a confirmar')}</p></div>
+  ${L.length?`<div class="btns">${L.map(x=>`<a class="btn" href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join('')}</div>`:''}
+  ${info.length?`<div class="card info" style="margin-top:14px">${info.map(x=>`<div><small>${x[0]}</small>${esc(x[1])}</div>`).join('')}</div>`:''}
+  ${m.descripcion?`<p class="note">${esc(m.descripcion)}</p>`:''}
+  ${lista.length?`<section class="card"><h3>Pruebas<span>${at} atletas · ${eq.length} equipos</span></h3><div class="tw"><table><tr><th>Hora<th>Prueba<th>Inscriptos</tr>${lista.map(k=>`<tr><td>${esc(gr[k].hora)}<td>${esc(k)}<td>${gr[k].n}`).join('')}</table></div></section>`:'<p class="note">El cancheo todavía no está cargado.</p>'}
+  ${eq.length?`<p class="note">Equipos: ${eq.map(esc).join(', ')}.</p>`:''}`;
+}
+function canc(c){
+  const t=c.cancheo,rows=t?t.filas.filter(o=>o.serie||o.carril):[];
+  if(!rows.length)return'<div class="empty">Todavía no hay cancheo cargado.</div>';
+  const s=(F.cq||'').toLowerCase(),G={},hr={},fv=[];
+  unidades(rows).forEach(o=>{const k=clave(o);hr[k]=hr[k]||o.hora;G[k]??={};(G[k][o.serie||'1']??=[]).push(o)});
+  LASTC={all:[],vis:[]};let n=0,cards='';
+  for(const p of Object.keys(G).sort((a,b)=>(hr[a]||'').localeCompare(hr[b]||''))){let body='';
+    for(const se of Object.keys(G[p]).sort(ord)){
+      const u=G[p][se].sort((a,b)=>a.carril-b.carril),f=u.filter(o=>!s||(o.atleta+' '+o.equipo).toLowerCase().includes(s));
+      LASTC.all.push(...u);LASTC.vis.push(...f);u.forEach(o=>esFav(o)&&fv.push([p,hr[p],se,o]));
+      if(!f.length)continue;n++;
+      body+=`<div class="serie">Serie ${esc(se)}</div><div class="tw"><table><tr><th>Carril<th>${esPosta(f[0])?'Integrantes':'Nombre y apellido'}<th>Categoría<th>Equipo<th>Código<th>T. sembrado</tr>${f.map(o=>`<tr class="${esFav(o)?'fav':''}"><td class="n">${esc(o.carril)}<td${o.integrantes?' style="white-space:normal"':''}>${quien(o)}<td>${esc(o.categoria)}<td>${esc(o.equipo)}<td>${[o.codigo,o.bt?'Bautismo':''].filter(Boolean).map(esc).join(' · ')}<td class="t">${o.sms?esc(o.sembrado):'—'}`).join('')}</table></div>`}
+    if(body)cards+=`<section class="card"><h3>${esc(p)}<span>${hr[p]?esc(hr[p])+' hs':''}</span></h3>${body}</section>`}
+  const fvc=fv.length?`<section class="card"><h3>Mis seguidos<span>${fv.length}</span></h3><div class="tw"><table><tr><th>Prueba<th>Hora<th>Serie<th>Carril<th>Nombre</tr>${fv.map(([p,h,se,o])=>`<tr class="fav"><td>${esc(p)}<td>${esc(h)}<td>${esc(se)}<td class="n">${esc(o.carril)}<td>${quien(o)}`).join('')}</table></div></section>`:'';
+  return`<h2 style="font-size:34px">${esc(t.nombre)}</h2><p class="note">${esc(fdate(t.fecha))}${t.sede?' · '+esc(t.sede):''}</p>
+  ${barra('cq','Buscá tu nombre o tu equipo')}
+  <div class="bar">${F.cq?'<button class="ib sm" data-dl="c1">Descargar lo filtrado</button><button class="ib sm" data-dl="c0">Descargar completo</button>':'<button class="ib sm" data-dl="c0">Descargar cancheo</button>'}</div>
+  ${fvc}${cards}${n?'':'<div class="empty">Nadie coincide con la búsqueda.</div>'}`;
+}
+function vivo(c){
+  const t=c.tiempos;if(!t)return'<div class="empty">Cuando empiece un torneo vas a ver acá los tiempos a medida que se cargan.</div>';
+  const s=(F.vq||'').toLowerCase(),B=mejores(),P=CONFIG.puntos||[],G={},hr={},pt={},fv=[];
+  unidades(t.filas).forEach(o=>{const k=clave(o);hr[k]=hr[k]||o.hora;(G[k]??=[]).push(o)});
+  const keys=Object.keys(G).sort((a,b)=>(hr[a]||'').localeCompare(hr[b]||''));
+  let ult=-1;keys.forEach((k,i)=>{if(G[k].some(hasT))ult=i});
+  const sig=c.hoy?keys.findIndex((k,i)=>i>ult&&!G[k].some(hasT)):-1;
+  let cards='';
+  keys.forEach((p,i)=>{const all=G[p],done=all.filter(hasT).sort((a,b)=>a.ms-b.ms);
+    done.forEach((o,j)=>{o._pos=isFinite(o.ms)?j+1:0;if(o._pos&&o._pos<=P.length&&o.equipo)pt[o.equipo]=(pt[o.equipo]||0)+P[o._pos-1];if(esFav(o))fv.push([p,o])});
+    const f=done.filter(o=>!s||(o.atleta+' '+o.equipo).toLowerCase().includes(s));
+    if(s&&!f.length)return;
+    const tag=c.hoy&&i===ult?'<b class="tag">Última con tiempos</b>':c.hoy&&i===sig?'<b class="tag">Sigue</b>':'';
+    cards+=`<section class="card ${done.length?'':'pend'}"><h3><div>${esc(p)}${tag}</div><span>${hr[p]?esc(hr[p])+' hs · ':''}${done.length?done.length+' de '+all.length:'Pendiente'}</span></h3>`+
+    (done.length?`<div class="tw"><table><tr><th>Pos<th>${esPosta(all[0])?'Integrantes':'Nombre y apellido'}<th>Equipo<th>Serie/Carril<th>Tiempo</tr>${f.map(o=>`<tr class="${esFav(o)?'fav':''}"><td class="n">${o._pos||'—'}<td${o.integrantes?' style="white-space:normal"':''}>${quien(o)}${mp(o,B)}<td>${esc(o.equipo)}<td>${esc(o.serie)}/${esc(o.carril)}<td class="t">${esc(o.tiempo)}`).join('')}</table></div>`:'')+`</section>`});
+  const eqs=Object.entries(pt).sort((a,b)=>b[1]-a[1]);
+  const ptc=P.length&&eqs.length?`<details class="card"><summary>Posiciones por equipo</summary><div class="tw"><table><tr><th>Pos<th>Equipo<th>Puntos</tr>${eqs.map((e,i)=>`<tr><td class="n">${i+1}<td>${esc(e[0])}<td class="t">${e[1]}`).join('')}</table></div><p class="note" style="padding:0 14px">Puntaje por prueba: ${P.join(' · ')}.</p></details>`:'';
+  const fvc=fv.length?`<section class="card"><h3>Mis seguidos<span>${fv.length}</span></h3><div class="tw"><table><tr><th>Prueba<th>Pos<th>Nombre<th>Tiempo</tr>${fv.map(([p,o])=>`<tr class="fav"><td>${esc(p)}<td class="n">${o._pos||'—'}<td>${quien(o)}<td class="t">${esc(o.tiempo)}`).join('')}</table></div></section>`:'';
+  return`<h2 style="font-size:34px">${esc(t.nombre)}</h2><p class="note">${c.hoy?'En curso: se actualiza solo cada '+CONFIG.refrescarCadaSeg+' segundos.':'Hoy no hay torneo. Se muestran los resultados del último, del '+esc(fdate(t.fecha))+'.'}</p>
+  ${barra('vq','Buscá un atleta o un equipo')}${fvc}${cards}${ptc}`;
+}
+const DEFS=[['equipo','Equipo','Todos los equipos',o=>o.equipo],['torneo','Torneo','Todos los torneos',o=>o.torneo],['prueba','Prueba','Todas las pruebas',o=>o.prueba],['estilo','Estilo','Todos los estilos',o=>o.estilo]];
+function hist(){
+  const R=unidades(DATA.filter(o=>o.fecha<=HOY)).filter(hasT),B=mejores();
+  const hay=DEFS.some(d=>F[d[0]])||F.categoria||F.hq||F.mejor||F.bt;
+  let rows=R.filter(o=>DEFS.every(d=>!F[d[0]]||d[3](o)===F[d[0]])&&(!F.categoria||cat(o)===F.categoria)&&(!F.bt||o.bt)&&(!F.hq||o.atleta.toLowerCase().includes(F.hq.toLowerCase())));
+  if(F.mejor){const m={};rows.forEach(o=>{const k=o.atleta+o.prueba;if(!m[k]||o.ms<m[k].ms)m[k]=o});rows=Object.values(m)}
+  rows.sort((a,b)=>ord(a.prueba,b.prueba)||a.ms-b.ms);
+  const lim=F.todo?rows.length:300;
+  LASTH={all:[...R].sort((a,b)=>ord(a.prueba,b.prueba)||a.ms-b.ms),vis:rows};
+  const sel=d=>`<label class="f">${d[1]}<select data-f="${d[0]}"><option value="">${d[2]}</option>${[...new Set(R.map(d[3]).filter(Boolean))].sort(ord).map(x=>`<option${F[d[0]]===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
+  const gen=['Masculino','Femenino','Open'],ed=[...new Set(R.map(cat))].filter(x=>!gen.includes(x)&&x!=='Mixto').sort(ord);
+  const og=(l,a)=>a.length?`<optgroup label="${l}">${a.map(x=>`<option${F.categoria===x?' selected':''}>${esc(x)}</option>`).join('')}</optgroup>`:'';
+  const selCat=`<label class="f">Categoría<select data-f="categoria"><option value="">Todas las categorías</option>${og('Por género',gen)}${og('Postas',['Mixto'])}${og('Por edad',ed)}</select></label>`;
+  return`<div class="grid"><label class="f" style="grid-column:1/-1">Nombre<input id="hq" type="search" placeholder="Buscar por nombre" value="${esc(F.hq||'')}"></label>${DEFS.slice(0,2).map(sel).join('')}${selCat}${DEFS.slice(2).map(sel).join('')}</div>
+  <div class="bar"><span>${rows.length.toLocaleString('es-AR')} resultados</span><label><input type="checkbox" id="bt"${F.bt?' checked':''}> Solo bautismo</label><label><input type="checkbox" id="mejor"${F.mejor?' checked':''}> Solo mejor marca</label></div>
+  <div class="bar">${hay?'<button class="ib sm" data-dl="h1">Descargar lo filtrado</button><button class="ib sm" data-dl="h0">Descargar todo</button>':'<button class="ib sm" data-dl="h0">Descargar todo</button>'}<button class="ib sm" id="clr"${hay?'':' disabled'}>Limpiar filtros</button>${F.hq?'<button class="ib sm" data-share="hq">Compartir</button>':''}</div>
+  <p class="note">MP: mejor marca del atleta en esa prueba (con 2 o más resultados). Las categorías de edad aparecen en «Por edad».</p>
+  <div class="card tw"><table><tr><th>Nombre<th>Equipo<th>Prueba<th>Categoría<th>Tiempo<th>Torneo<th>Fecha</tr>${rows.slice(0,lim).map(o=>`<tr><td${o.integrantes?' style="white-space:normal;min-width:180px"':''}><b>${quien(o)}</b>${o.bt?' <span class="bt">Bautismo</span>':''}${mp(o,B)}<td>${esc(o.equipo)}<td>${esc(o.prueba)}<td>${esc(cat(o))}<td class="t">${esc(o.tiempo)}<td>${esc(o.torneo)}<td>${esc(o.fecha)}`).join('')}</table></div>
+  ${rows.length>lim?'<button class="ib" id="mas">Mostrar todos</button>':''}`;
+}
+function bind(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  document.querySelectorAll('select[data-f]').forEach(s=>s.onchange=()=>{F[s.dataset.f]=s.value;render()});
+  ['cq','vq','hq'].forEach(id=>{const e=$('#'+id);if(e)e.oninput=()=>{F[id]=e.value;const p=e.selectionStart;render();const n=$('#'+id);n.focus();n.setSelectionRange(p,p)}});
+  $('#mejor')&&($('#mejor').onchange=e=>{F.mejor=e.target.checked;render()});
+  $('#bt')&&($('#bt').onchange=e=>{F.bt=e.target.checked;render()});
+  document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>descarga(b.dataset.dl));
+  document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const v=(F[b.dataset.fav]||'').trim().toLowerCase();if(v&&!FAV.includes(v)){FAV.push(v);saveFav();render()}});
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{FAV.splice(+b.dataset.rm,1);saveFav();render()});
+  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>compartir(F[b.dataset.share]));
+  $('#clr')&&($('#clr').onclick=()=>{F={};render()});
+  $('#mas')&&($('#mas').onclick=()=>{F.todo=1;render()});
+}
+async function cargar(){
+  const u=CONFIG.csv,hay=u.torneos||u.cancheo||u.resultados;let msg;
+  try{
+    if(hay&&!LOCAL){for(const k in u)if(u[k]){const r=await fetch(u[k]+(u[k].includes('?')?'&':'?')+'t='+Date.now());SRC[k]=parseRaw(await r.text())}msg='Actualizado '}
+    else if(!hay&&!LOCAL&&!SRC.torneos.length){for(const k in SAMPLE)SRC[k]=parseRaw(SAMPLE[k])}
+    if(!msg&&!LOCAL)msg='Datos de ejemplo · ';
+    construir();
+    $('#upd').textContent=(msg?msg+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):$('#upd').textContent)+(FALTAN.length?' · Falta en la hoja Torneos: '+FALTAN.join(', '):'');
+  }catch(e){$('#upd').textContent='No se pudo leer el CSV. Se muestran los últimos datos cargados.';if(!SRC.torneos.length){for(const k in SAMPLE)SRC[k]=parseRaw(SAMPLE[k]);construir()}}
+  const a=document.activeElement;if(!a||a.tagName!=='INPUT'&&a.tagName!=='SELECT')render();
+}
+$('#csvbtn').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;
+  for(const f of fs){const a=parseRaw(await f.text()),r=a[0]||{};
+    const k=/cancheo/i.test(f.name)?'cancheo':/result|tiempo/i.test(f.name)?'resultados':/torneo/i.test(f.name)?'torneos':(r.fecha&&!r.serie)?'torneos':(r.sembrado||r.hora)?'cancheo':'resultados';SRC[k]=a}
+  LOCAL=true;construir();$('#upd').textContent='CSV locales: '+fs.map(f=>f.name).join(', ')+(FALTAN.length?' · Falta en la hoja Torneos: '+FALTAN.join(', '):'');tab=null;render();e.target.value=''};
+$('#theme').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue('--bg').trim()==='#07142b';r.dataset.theme=d?'light':'dark'};
+if(CONFIG.logo){const l=$('#logo');l.src=CONFIG.logo;l.style.display='block'}
+const Q=q.get('q');if(Q){F.cq=F.vq=F.hq=Q}
+cargar().then(()=>{render();setInterval(cargar,CONFIG.refrescarCadaSeg*1000)});
+</script>
+</body>
+</html>
