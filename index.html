@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Natación TTNB · Torneos</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <meta name="claude:search" content="Web de seguimiento de torneos de natación de la Liga Deportiva TTNB. Muestra el próximo torneo con toda su información, el cancheo (atletas, series y carriles), los tiempos del torneo en curso y un histórico filtrable por torneo, equipo, prueba y categoría de género o de edad. Se alimenta de tres hojas CSV: Torneos, Cancheo y Resultados. Azul oscuro y celeste.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,6 +76,8 @@ footer a{color:var(--acc)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media print{header,nav,.bar,footer,details{display:none!important}:root{--bg:#fff;--panel:#fff;--panel2:#e8f1fb;--line:#999;--text:#000;--mute:#333;--acc:#064a8c}.card{break-inside:avoid}}
 .ico{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;font-size:18px;color:var(--acc);text-decoration:none}
+.ig{width:auto;padding:0 12px;gap:8px;font-size:14px;font-weight:500}
+@media (max-width:520px){.ig{width:38px;padding:0}.ig span{display:none}}
 </style>
 </head>
 <body>
@@ -81,8 +85,7 @@ footer a{color:var(--acc)}
   <img id="logo" alt="Liga Deportiva TTNB">
   <h1>Liga Deportiva TTNB<small>Natación · seguimiento de torneos</small></h1>
   <button class="ib" id="csvbtn" style="display:none" title="Cargar CSV desde este dispositivo (Torneos, Cancheo y Resultados)">Cargar CSV</button>
-  <a class="ib ico" href="https://www.instagram.com/LigaDeportivaTTNB" target="_blank" rel="noopener" aria-label="Instagram de la Liga Deportiva TTNB" title="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a> <button class="ib ico" id="theme" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro">☀︎</button>
-  <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
+<a class="ib ico ig" href="https://www.instagram.com/LigaDeportivaTTNB" target="_blank" rel="noopener" aria-label="Instagram de la Liga Deportiva TTNB" title="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>@LigaDeportivaTTNB</span></a>  <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
 </header>
 <nav role="tablist" id="tabs"></nav>
 <main id="view"></main>
