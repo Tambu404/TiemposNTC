@@ -73,6 +73,7 @@ footer{max-width:960px;margin:8px auto 0;padding:16px;color:var(--mute);font-siz
 footer a{color:var(--acc)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media print{header,nav,.bar,footer,details{display:none!important}:root{--bg:#fff;--panel:#fff;--panel2:#e8f1fb;--line:#999;--text:#000;--mute:#333;--acc:#064a8c}.card{break-inside:avoid}}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;font-size:18px;color:var(--acc);text-decoration:none}
 </style>
 </head>
 <body>
@@ -361,8 +362,7 @@ $('#file').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;
   for(const f of fs){const a=parseRaw(await f.text()),r=a[0]||{};
     const k=/cancheo/i.test(f.name)?'cancheo':/result|tiempo/i.test(f.name)?'resultados':/torneo/i.test(f.name)?'torneos':(r.fecha&&!r.serie)?'torneos':(r.sembrado||r.hora)?'cancheo':'resultados';SRC[k]=a}
   LOCAL=true;construir();$('#upd').textContent='CSV locales: '+fs.map(f=>f.name).join(', ')+(FALTAN.length?' · Falta en la hoja Torneos: '+FALTAN.join(', '):'');tab=null;render();e.target.value=''};
-$('#theme').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue('--bg').trim()==='#07142b';r.dataset.theme=d?'light':'dark'};
-if(CONFIG.logo){const l=$('#logo');l.src=CONFIG.logo;l.style.display='block'}
+const pintaTema=()=>{const oscuro=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#07142b';$('#theme').textContent=oscuro?'☀︎':'☾'};if(CONFIG.logo){const l=$('#logo');l.src=CONFIG.logo;l.style.display='block'}
 const Q=q.get('q');if(Q){F.cq=F.vq=F.hq=Q}
 cargar().then(()=>{render();setInterval(cargar,CONFIG.refrescarCadaSeg*1000)});
 </script>
