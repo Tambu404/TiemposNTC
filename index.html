@@ -83,7 +83,7 @@ footer a{color:var(--acc)}
 <body>
 <header>
   <img id="logo" alt="Liga Deportiva TTNB">
-  <h1>Liga Deportiva TTNB<small>Natación · seguimiento de torneos</small></h1>
+  <h1>Liga Deportiva TTNB<small>Natación · Seguimiento de Torneos</small></h1>
   <button class="ib" id="csvbtn" style="display:none" title="Cargar CSV desde este dispositivo (Torneos, Cancheo y Resultados)">Cargar CSV</button>
 <a class="ib ico ig" href="https://www.instagram.com/LigaDeportivaTTNB" target="_blank" rel="noopener" aria-label="Instagram de la Liga Deportiva TTNB" title="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>@LigaDeportivaTTNB</span></a>  <input type="file" id="file" accept=".csv,text/csv" multiple hidden>
 </header>
@@ -266,6 +266,7 @@ function prox(c){
   const lista=Object.keys(gr).sort((a,b)=>gr[a].hora.localeCompare(gr[b].hora));
   const eq=[...new Set(t.filas.map(o=>o.equipo).filter(Boolean))].sort(ord),at=new Set(t.filas.map(o=>o.atleta)).size;
   const cerr=m.cierre&&m.cierre<HOY,ini=m.inicio||t.hora;
+  const otros=c.T.filter(x=>x.fecha>t.fecha);
   const info=[['Acreditación',m.acreditacion&&m.acreditacion+' hs'],['Inicio',ini&&ini+' hs'],['Formato',m.formato],['Costo',m.costo],['Cierre de inscripción',m.cierre&&fdate(m.cierre)+(cerr?' (cerrada)':'')]].filter(x=>x[1]);
   const L=[['Inscribirme',cerr?'':m.inscripcion],['Reglamento',m.reglamento],['Flyer',m.flyer],['Cómo llegar',m.mapa]].filter(x=>/^https:\/\//.test(x[1]||''));
   return`<div class="hero"><h2>${esc(t.nombre)}</h2><div class="d">${c.hoy?'¡Es hoy!':dias===1?'Mañana':'Faltan '+dias+' días'}</div>
@@ -274,7 +275,7 @@ function prox(c){
   ${info.length?`<div class="card info" style="margin-top:14px">${info.map(x=>`<div><small>${x[0]}</small>${esc(x[1])}</div>`).join('')}</div>`:''}
   ${m.descripcion?`<p class="note">${esc(m.descripcion)}</p>`:''}
   ${lista.length?`<section class="card"><h3>Pruebas<span>${at} atletas · ${eq.length} equipos</span></h3><div class="tw"><table><tr><th>Hora<th>Prueba<th>Inscriptos</tr>${lista.map(k=>`<tr><td>${esc(gr[k].hora)}<td>${esc(k)}<td>${gr[k].n}`).join('')}</table></div></section>`:'<p class="note">El cancheo todavía no está cargado.</p>'}
-  ${eq.length?`<p class="note">Equipos: ${eq.map(esc).join(', ')}.</p>`:''}`;
+  ${eq.length?`<p class="note">Equipos: ${eq.map(esc).join(', ')}.</p>`:''}   ${otros.length?`<section class="card"><h3>Próximos torneos</h3><div class="tw"><table><tr><th>Fecha<th>Torneo<th>Lugar</tr>${otros.map(x=>`<tr><td>${esc(x.fecha.split('-').reverse().join('/'))}<td>${esc(x.nombre)}<td>${esc(x.sede||'A confirmar')}`).join('')}</table></div></section>`:''}`;
 }
 function canc(c){
   const t=c.cancheo,rows=t?t.filas.filter(o=>o.serie||o.carril):[];
