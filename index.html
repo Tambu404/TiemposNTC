@@ -82,6 +82,22 @@ footer a{color:var(--acc)}
 .nad{width:26px;height:26px;animation:nada 1.4s ease-in-out infinite}
 @keyframes nada{50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.nad{animation:none}}
+table.cc,table.cv{table-layout:fixed;width:100%}
+table.cc{min-width:814px}
+table.cv{min-width:714px}
+table.cc th,table.cc td,table.cv th,table.cv td{padding:7px 10px;white-space:normal;overflow-wrap:anywhere}
+table.cc td.n,table.cc td.t,table.cv td.n,table.cv td.t{white-space:nowrap}
+table.cc th:nth-child(1),table.cv th:nth-child(1){width:62px}
+table.cc th:nth-child(2){width:220px}
+table.cc th:nth-child(3){width:108px}
+table.cc th:nth-child(4){width:200px}
+table.cc th:nth-child(5){width:112px}
+table.cc th:nth-child(6){width:112px}
+table.cv th:nth-child(2){width:230px}
+table.cv th:nth-child(3){width:200px}
+table.cv th:nth-child(4){width:110px}
+table.cv th:nth-child(5){width:112px}
+.card>h3 span.hora{font:600 17px Inter;color:var(--text);letter-spacing:0}
 </style>
 </head>
 <body>
@@ -242,7 +258,7 @@ async function bajar(nombre,cols,filas){
 const slug=t=>(t||'torneo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'').toLowerCase();
 const nom=o=>o.integrantes?o.integrantes.join(' / '):o.atleta;
 const cat=o=>o.categoria||'Sin categoría';
-const COLC=[['Prueba',o=>o.prueba],['Rama',o=>o.rama],['Hora',o=>o.hora],['Serie',o=>o.serie],['Carril',o=>o.carril],['Nombre y apellido',nom],['Categoría',o=>o.categoria],['Equipo',o=>o.equipo],['Código',o=>o.codigo],['Bautismo',o=>o.bt?'Sí':''],['Tiempo Sembrado',o=>o.sembrado]];
+const COLC=[['Prueba',o=>o.prueba],['Rama',o=>o.rama],['Hora',o=>o.hora],['Serie',o=>o.serie],['Carril',o=>o.carril],['Nombre y apellido',nom],['Categoría',o=>o.categoria],['Equipo',o=>o.equipo],['Código',o=>o.codigo],['Bautismo',o=>o.bt?'Sí':''],['Tiempo sembrado',o=>o.sembrado]];
 const COLH=[['Nombre',nom],['Equipo',o=>o.equipo],['Prueba',o=>o.prueba],['Categoría',cat],['Bautismo',o=>o.bt?'Sí':''],['Tiempo',o=>o.tiempo],['Torneo',o=>o.torneo],['Fecha',o=>o.fecha]];
 function descarga(k){const c=ctx();
   if(k[0]==='c')bajar('cancheo_'+slug(c.cancheo&&c.cancheo.nombre)+(k==='c1'?'_filtrado':'')+'.csv',COLC,k==='c1'?LASTC.vis:LASTC.all);
@@ -295,8 +311,8 @@ function canc(c){
       const u=G[p][se].sort((a,b)=>a.carril-b.carril),f=u.filter(o=>!s||(o.atleta+' '+o.equipo).toLowerCase().includes(s));
       LASTC.all.push(...u);LASTC.vis.push(...f);u.forEach(o=>esFav(o)&&fv.push([p,hr[p],se,o]));
       if(!f.length)continue;n++;
-      body+=`<div class="serie">Serie ${esc(se)}</div><div class="tw"><table><tr><th>Carril<th>${esPosta(f[0])?'Integrantes':'Nombre y apellido'}<th>Categoría<th>Equipo<th>Código<th>T. sembrado</tr>${f.map(o=>`<tr class="${esFav(o)?'fav':''}"><td class="n">${esc(o.carril)}<td${o.integrantes?' style="white-space:normal"':''}>${quien(o)}<td>${esc(o.categoria)}<td>${esc(o.equipo)}<td>${[o.codigo,o.bt?'Bautismo':''].filter(Boolean).map(esc).join(' · ')}<td class="t">${o.sms?esc(o.sembrado):'—'}`).join('')}</table></div>`}
-    if(body)cards+=`<section class="card"><h3>${esc(p)}<span>${hr[p]?esc(hr[p])+' hs':''}</span></h3>${body}</section>`}
+      body+=`<div class="serie">Serie ${esc(se)}</div><div class="tw"><table class="cc"><tr><th>Carril<th>${esPosta(f[0])?'Integrantes':'Nombre y apellido'}<th>Categoría<th>Equipo<th>Código<th>Sembrado</tr>${f.map(o=>`<tr class="${esFav(o)?'fav':''}"><td class="n">${esc(o.carril)}<td${o.integrantes?' style="white-space:normal"':''}>${quien(o)}<td>${esc(o.categoria)}<td>${esc(o.equipo)}<td>${[o.codigo,o.bt?'Bautismo':''].filter(Boolean).map(esc).join(' · ')}<td class="t">${o.sms?esc(o.sembrado):'—'}`).join('')}</table></div>`}
+    if(body)cards+=`<section class="card"><h3>${esc(p)}<span class="hora">${hr[p]?esc(hr[p])+' hs':''}</span></h3>${body}</section>`}
   const fvc=fv.length?`<section class="card"><h3>Mis seguidos<span>${fv.length}</span></h3><div class="tw"><table><tr><th>Prueba<th>Hora<th>Serie<th>Carril<th>Nombre</tr>${fv.map(([p,h,se,o])=>`<tr class="fav"><td>${esc(p)}<td>${esc(h)}<td>${esc(se)}<td class="n">${esc(o.carril)}<td>${quien(o)}`).join('')}</table></div></section>`:'';
   return`<h2 style="font-size:34px">${esc(t.nombre)}</h2><p class="note">${esc(fdate(t.fecha))}${t.sede?' · '+esc(t.sede):''}</p>
   ${barra('cq','Buscá tu nombre o tu equipo')}
@@ -317,7 +333,7 @@ function vivo(c){
     if(s&&!f.length)return;
     const tag=c.hoy&&i===ult?'<b class="tag">Última con tiempos</b>':c.hoy&&i===sig?'<b class="tag">Sigue</b>':'';
     cards+=`<section class="card ${done.length?'':'pend'}"><h3><div>${esc(p)}${tag}</div><span>${hr[p]?esc(hr[p])+' hs · ':''}${done.length?done.length+' de '+all.length:'Pendiente'}</span></h3>`+
-    (done.length?`<div class="tw"><table><tr><th>Pos<th>${esPosta(all[0])?'Integrantes':'Nombre y apellido'}<th>Equipo<th>Serie/Carril<th>Tiempo</tr>${f.map(o=>`<tr class="${esFav(o)?'fav':''}"><td class="n">${o._pos||'—'}<td${o.integrantes?' style="white-space:normal"':''}>${quien(o)}${mp(o,B)}<td>${esc(o.equipo)}<td>${esc(o.serie)}/${esc(o.carril)}<td class="t">${esc(o.tiempo)}`).join('')}</table></div>`:'')+`</section>`});
+    (done.length?`<div class="tw"><table class="cv"><tr><th>Pos<th>${esPosta(all[0])?'Integrantes':'Nombre y apellido'}<th>Equipo<th>Serie/Carril<th>Tiempo</tr>${f.map(o=>`<tr class="${esFav(o)?'fav':''}"><td class="n">${o._pos||'—'}<td${o.integrantes?' style="white-space:normal"':''}>${quien(o)}${mp(o,B)}<td>${esc(o.equipo)}<td>${esc(o.serie)}/${esc(o.carril)}<td class="t">${esc(o.tiempo)}`).join('')}</table></div>`:'')+`</section>`});
   const eqs=Object.entries(pt).sort((a,b)=>b[1]-a[1]);
   const ptc=P.length&&eqs.length?`<details class="card"><summary>Posiciones por equipo</summary><div class="tw"><table><tr><th>Pos<th>Equipo<th>Puntos</tr>${eqs.map((e,i)=>`<tr><td class="n">${i+1}<td>${esc(e[0])}<td class="t">${e[1]}`).join('')}</table></div><p class="note" style="padding:0 14px">Puntaje por prueba: ${P.join(' · ')}.</p></details>`:'';
   const fvc=fv.length?`<section class="card"><h3>Mis seguidos<span>${fv.length}</span></h3><div class="tw"><table><tr><th>Prueba<th>Pos<th>Nombre<th>Tiempo</tr>${fv.map(([p,o])=>`<tr class="fav"><td>${esc(p)}<td class="n">${o._pos||'—'}<td>${quien(o)}<td class="t">${esc(o.tiempo)}`).join('')}</table></div></section>`:'';
