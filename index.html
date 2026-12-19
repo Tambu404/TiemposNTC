@@ -241,6 +241,7 @@ function ctx(){
   const hoy=T.find(t=>t.fecha===HOY),prox=T.find(t=>t.fecha>HOY),pas=T.filter(t=>t.fecha<HOY&&t.filas.some(hasT)).pop();
   return{T,hoy,prox,cancheo:hoy||prox,tiempos:hoy||pas}}
 const fdate=f=>{const[a,m,d]=f.split('-').map(Number);return new Date(a,m-1,d).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+  const mayus=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const ord=(a,b)=>String(a).localeCompare(String(b),'es',{numeric:true});
 
 /* seguidos (se guardan en este dispositivo) */
@@ -295,11 +296,11 @@ function prox(c){
   const info=[['Acreditación',m.acreditacion&&m.acreditacion+' hs'],['Inicio',ini&&ini+' hs'],['Formato',m.formato],['Costo',m.costo],['Cierre de inscripción',m.cierre&&fdate(m.cierre)+(cerr?' (cerrada)':'')]].filter(x=>x[1]);
   const L=[['Inscribirme',cerr?'':m.inscripcion],['Reglamento',m.reglamento],['Flyer',m.flyer],['Cómo llegar',m.mapa]].filter(x=>/^https:\/\//.test(x[1]||''));
   return`<div class="hero"><h2>${esc(t.nombre)}</h2><div class="d">${c.hoy?'¡Es hoy!':dias===1?'Mañana':'Faltan '+dias+' días'}</div>
-  <p>${esc(fdate(t.fecha))}</p><p>${esc([m.sede,m.direccion].filter(Boolean).join(' · ')||'Sede a confirmar')}</p></div>
+  <p>${esc(mayus(fdate(t.fecha)))}</p><p>${esc([m.sede,m.direccion].filter(Boolean).join(' · ')||'Sede a confirmar')}</p></div>
   ${L.length?`<div class="btns">${L.map(x=>`<a class="btn" href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join('')}</div>`:''}
   ${info.length?`<div class="card info" style="margin-top:14px">${info.map(x=>`<div><small>${x[0]}</small>${esc(x[1])}</div>`).join('')}</div>`:''}
   ${m.descripcion?`<p class="note">${esc(m.descripcion)}</p>`:''}
-  ${lista.length?`<section class="card"><h3>Pruebas<span>${at?at+' atletas · '+eq.length+' equipos':''}</span></h3><div class="tw"><table><tr><th>Hora<th>Prueba<th>Inscriptos</tr>${lista.map(k=>`<tr><td>${esc(gr[k].hora)}<td>${esc(k)}<td>${gr[k].n||'—'}`).join('')}</table></div></section>`:'<p class="note">El cancheo todavía no está cargado.</p>'}
+  ${lista.length?`<section class="card"><h3>Pruebas<span>${at?at+' Atletas · '+eq.length+' Equipos':''}</span></h3><div class="tw"><table><tr><th>Hora<th>Prueba<th>Inscriptes</tr>${lista.map(k=>`<tr><td>${esc(gr[k].hora)}<td>${esc(k)}<td>${gr[k].n||'—'}`).join('')}</table></div></section>`:'<p class="note">El cancheo todavía no está cargado.</p>'}
   ${eq.length?`<p class="note">Equipos: ${eq.map(esc).join(', ')}.</p>`:''}
   ${otros.length?`<section class="card"><h3>Próximos torneos</h3><div class="tw"><table><tr><th>Fecha<th>Torneo<th>Lugar</tr>${otros.map(x=>`<tr><td>${esc(x.fecha.split('-').reverse().join('/'))}<td>${esc(x.nombre)}<td>${esc(x.sede||'A confirmar')}`).join('')}</table></div></section>`:''}`;
 }
@@ -317,7 +318,7 @@ function canc(c){
       body+=`<div class="serie">Serie ${esc(se)}</div><div class="tw"><table class="cc"><tr><th>Carril<th>${esPosta(f[0])?'Integrantes':'Nombre y apellido'}<th>Categoría<th>Equipo<th>Código<th>Sembrado</tr>${f.map(o=>`<tr class="${esFav(o)?'fav':''}"><td class="n">${esc(o.carril)}<td${o.integrantes?' style="white-space:normal"':''}>${quien(o)}<td>${esc(o.categoria)}<td>${esc(o.equipo)}<td>${[o.codigo,o.bt?'Bautismo':''].filter(Boolean).map(esc).join(' · ')}<td class="t">${o.sms?esc(o.sembrado):'—'}`).join('')}</table></div>`}
     if(body)cards+=`<section class="card"><h3>${esc(p)}<span class="hora">${hr[p]?esc(hr[p])+' hs':''}</span></h3>${body}</section>`}
   const fvc=fv.length?`<section class="card"><h3>Mis seguidos<span>${fv.length}</span></h3><div class="tw"><table><tr><th>Prueba<th>Hora<th>Serie<th>Carril<th>Nombre</tr>${fv.map(([p,h,se,o])=>`<tr class="fav"><td>${esc(p)}<td>${esc(h)}<td>${esc(se)}<td class="n">${esc(o.carril)}<td>${quien(o)}`).join('')}</table></div></section>`:'';
-  return`<h2 style="font-size:34px">${esc(t.nombre)}</h2><p class="note">${esc(fdate(t.fecha))}${t.sede?' · '+esc(t.sede):''}</p>
+  return`<h2 style="font-size:34px">${esc(t.nombre)}</h2><p class="note">${esc(mayus(fdate(t.fecha)))}${t.sede?' · '+esc(t.sede):''}</p>
   ${barra('cq','Buscá tu nombre o tu equipo')}
   <div class="bar">${F.cq?'<button class="ib sm" data-dl="c1">Descargar lo filtrado</button><button class="ib sm" data-dl="c0">Descargar completo</button>':'<button class="ib sm" data-dl="c0">Descargar cancheo</button>'}</div>
   ${fvc}${cards}${n?'':'<div class="empty">Nadie coincide con la búsqueda.</div>'}`;
