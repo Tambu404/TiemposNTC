@@ -242,7 +242,7 @@ async function bajar(nombre,cols,filas){
 const slug=t=>(t||'torneo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'').toLowerCase();
 const nom=o=>o.integrantes?o.integrantes.join(' / '):o.atleta;
 const cat=o=>o.categoria||'Sin categoría';
-const COLC=[['Prueba',o=>o.prueba],['Rama',o=>o.rama],['Hora',o=>o.hora],['Serie',o=>o.serie],['Carril',o=>o.carril],['Nombre y apellido',nom],['Categoría',o=>o.categoria],['Equipo',o=>o.equipo],['Código',o=>o.codigo],['Bautismo',o=>o.bt?'Sí':''],['Tiempo sembrado',o=>o.sembrado]];
+const COLC=[['Prueba',o=>o.prueba],['Rama',o=>o.rama],['Hora',o=>o.hora],['Serie',o=>o.serie],['Carril',o=>o.carril],['Nombre y apellido',nom],['Categoría',o=>o.categoria],['Equipo',o=>o.equipo],['Código',o=>o.codigo],['Bautismo',o=>o.bt?'Sí':''],['Tiempo Sembrado',o=>o.sembrado]];
 const COLH=[['Nombre',nom],['Equipo',o=>o.equipo],['Prueba',o=>o.prueba],['Categoría',cat],['Bautismo',o=>o.bt?'Sí':''],['Tiempo',o=>o.tiempo],['Torneo',o=>o.torneo],['Fecha',o=>o.fecha]];
 function descarga(k){const c=ctx();
   if(k[0]==='c')bajar('cancheo_'+slug(c.cancheo&&c.cancheo.nombre)+(k==='c1'?'_filtrado':'')+'.csv',COLC,k==='c1'?LASTC.vis:LASTC.all);
