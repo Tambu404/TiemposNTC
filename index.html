@@ -66,8 +66,8 @@ tr.fav td{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .hero p{margin:6px 0 0;color:var(--mute)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .btn{background:var(--acc);color:var(--on-acc);border-radius:8px;padding:9px 14px;text-decoration:none;font-weight:600}
-.info{display:flex;flex-wrap:wrap;margin:0 -1px -1px 0}
-.info div{flex:0 1 auto;padding:10px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line)}
+.info div{background:var(--panel);padding:10px 14px}
 .info small{display:block;color:var(--mute);font-size:12px}
 .empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
 .note{color:var(--mute);font-size:13px;margin:0 0 12px}
@@ -222,10 +222,8 @@ const K=o=>[o.torneo,o.prueba,o.rama,o.serie,o.carril].map(x=>String(x||'').trim
 function prep(o){o.hora=(o.hora||'').replace(/^(\d):/,'0$1:');o.estilo=(o.prueba||'').replace(/^\S+\s*/,'');o.bt=/^(si|sí|s|x|1|true|yes)$/i.test((o.bautismo||'').trim());o.ms=tms(o.tiempo);o.sms=tms(o.sembrado);return o}
 
 let SRC={torneos:[],cancheo:[],resultados:[]},META=[],DATA=[],FALTAN=[],LOCAL=false,tab=null,F={};
-let PROG=[];
 function construir(){
   META=SRC.torneos.filter(t=>t.torneo&&t.fecha);
-  PROG=SRC.cancheo.filter(c=>c.prueba&&!c.atleta);
   const fd={};META.forEach(t=>fd[t.torneo.toLowerCase()]=t);
   const res={};SRC.resultados.forEach(r=>(res[K(r)]??=[]).push(r));
   const keys=new Set(),rows=[];
@@ -236,7 +234,7 @@ function construir(){
   FALTAN=[...falta];
 }
 function ctx(){
-  const T=META.map(m=>({nombre:m.torneo,fecha:m.fecha,sede:m.sede,meta:m,filas:DATA.filter(o=>o.torneo===m.torneo),prog:PROG.filter(o=>(o.torneo||'').toLowerCase()===m.torneo.toLowerCase())})).sort((a,b)=>a.fecha<b.fecha?-1:1);
+  const T=META.map(m=>({nombre:m.torneo,fecha:m.fecha,sede:m.sede,meta:m,filas:DATA.filter(o=>o.torneo===m.torneo)})).sort((a,b)=>a.fecha<b.fecha?-1:1);
   T.forEach(t=>{t.hora=t.meta.inicio||t.filas.map(o=>o.hora).filter(Boolean).sort()[0]||''});
   const hoy=T.find(t=>t.fecha===HOY),prox=T.find(t=>t.fecha>HOY),pas=T.filter(t=>t.fecha<HOY&&t.filas.some(hasT)).pop();
   return{T,hoy,prox,cancheo:hoy||prox,tiempos:hoy||pas}}
@@ -287,7 +285,6 @@ function prox(c){
   if(!t)return'<div class="empty">Todavía no hay un próximo torneo cargado. Agregalo en la hoja Torneos con una fecha futura.</div>';
   const m=t.meta,dias=Math.round((new Date(t.fecha)-new Date(HOY))/864e5),gr={};
   unidades(t.filas).forEach(o=>{const k=clave(o);(gr[k]??={hora:o.hora,n:0}).n++});
-  t.prog.forEach(o=>{const k=clave(o),h=(o.hora||'').replace(/^(\d):/,'0$1:');(gr[k]??={hora:h,n:0}).hora=gr[k].hora||h});
   const lista=Object.keys(gr).sort((a,b)=>gr[a].hora.localeCompare(gr[b].hora));
   const eq=[...new Set(t.filas.map(o=>o.equipo).filter(Boolean))].sort(ord),at=new Set(t.filas.map(o=>o.atleta)).size;
   const cerr=m.cierre&&m.cierre<HOY,ini=m.inicio||t.hora;
@@ -297,9 +294,9 @@ function prox(c){
   return`<div class="hero"><h2>${esc(t.nombre)}</h2><div class="d">${c.hoy?'¡Es hoy!':dias===1?'Mañana':'Faltan '+dias+' días'}</div>
   <p>${esc(fdate(t.fecha))}</p><p>${esc([m.sede,m.direccion].filter(Boolean).join(' · ')||'Sede a confirmar')}</p></div>
   ${L.length?`<div class="btns">${L.map(x=>`<a class="btn" href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join('')}</div>`:''}
-  ${info.length?`<div class="card" style="margin-top:14px"><div class="info">${info.map(x=>`<div><small>${x[0]}</small>${esc(x[1])}</div>`).join('')}</div></div>`:''}
+  ${info.length?`<div class="card info" style="margin-top:14px">${info.map(x=>`<div><small>${x[0]}</small>${esc(x[1])}</div>`).join('')}</div>`:''}
   ${m.descripcion?`<p class="note">${esc(m.descripcion)}</p>`:''}
-  ${lista.length?`<section class="card"><h3>Pruebas<span class="hora">${at?at+' atletas · '+eq.length+' equipos':''}</span></h3><div class="tw"><table><tr><th>Hora<th>Prueba<th>Inscriptos</tr>${lista.map(k=>`<tr><td>${esc(gr[k].hora)}<td>${esc(k)}<td>${gr[k].n||'—'}`).join('')}</table></div></section>`:'<p class="note">El cancheo todavía no está cargado.</p>'}
+  ${lista.length?`<section class="card"><h3>Pruebas<span>${at} atletas · ${eq.length} equipos</span></h3><div class="tw"><table><tr><th>Hora<th>Prueba<th>Inscriptos</tr>${lista.map(k=>`<tr><td>${esc(gr[k].hora)}<td>${esc(k)}<td>${gr[k].n}`).join('')}</table></div></section>`:'<p class="note">El cancheo todavía no está cargado.</p>'}
   ${eq.length?`<p class="note">Equipos: ${eq.map(esc).join(', ')}.</p>`:''}
   ${otros.length?`<section class="card"><h3>Próximos torneos</h3><div class="tw"><table><tr><th>Fecha<th>Torneo<th>Lugar</tr>${otros.map(x=>`<tr><td>${esc(x.fecha.split('-').reverse().join('/'))}<td>${esc(x.nombre)}<td>${esc(x.sede||'A confirmar')}`).join('')}</table></div></section>`:''}`;
 }
